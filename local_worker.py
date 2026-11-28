@@ -7,7 +7,7 @@ from worker import browser_smoke, federal_training_probe, require
 
 ROLE = "aiaj_grants_worker_reader"
 CONFIG = Path("/private/database.json")
-CA = "/etc/ssl/certs/ca-certificates.crt"
+CA = "/private/supabase-ca.crt"
 COUNTS = """select current_user,
  (select count(*) from grants_private.organization_facts),
  (select count(*) from grants_private.protected_cycles),
@@ -16,6 +16,7 @@ COUNTS = """select current_user,
 
 def connection(host, user, password):
     import psycopg
+    require(Path(CA).is_file(), "Download the project CA certificate from Supabase Database Settings and save it as supabase-ca.crt in the private worker directory")
     require(bool(re.fullmatch(r"(?:db\.[a-z0-9]+\.supabase\.co|[a-z0-9-]+\.pooler\.supabase\.com)", host)), "Use official Supabase direct/session-pooler host")
     return psycopg.connect(host=host,port=5432,dbname="postgres",user=user,
         password=password,sslmode="verify-full",sslrootcert=CA,
