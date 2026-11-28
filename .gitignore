@@ -1,0 +1,12 @@
+*.pem
+*.key
+*.p12
+*.pfx
+.env*
+private/
+data/
+profile/
+profiles/
+*.sqlite*
+*.eml
+__pycache__/
