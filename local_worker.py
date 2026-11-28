@@ -19,7 +19,7 @@ def connection(host, user, password):
     require(bool(re.fullmatch(r"(?:db\.[a-z0-9]+\.supabase\.co|[a-z0-9-]+\.pooler\.supabase\.com)", host)), "Use official Supabase direct/session-pooler host")
     return psycopg.connect(host=host,port=5432,dbname="postgres",user=user,
         password=password,sslmode="verify-full",sslrootcert=CA,
-        connect_timeout=15,options="-c statement_timeout=10000")
+        connect_timeout=15)
 
 def database_check(config=None):
     if config is None:
@@ -60,10 +60,10 @@ def configure():
                 require(input("Enable dedicated read-only worker login in this database? Type YES: ")=="YES","Cancelled")
                 cur.execute(sql.SQL("alter role {} login password {}").format(sql.Identifier(ROLE),sql.Literal(secret)))
     cfg={"host":host,"user":worker,"password":secret}
-    print(json.dumps(database_check(cfg)),flush=True)
     fd=os.open(CONFIG,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
     with os.fdopen(fd,"w") as f: json.dump(cfg,f)
     print("Private worker configuration saved locally. Admin password not saved.",flush=True)
+    print(json.dumps(database_check(cfg)),flush=True)
 
 def portal_probe(url):
     from playwright.sync_api import sync_playwright
